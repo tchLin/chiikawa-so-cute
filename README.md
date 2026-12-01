@@ -32,7 +32,7 @@ Keyboard: focus the playground; arrows move, Space pets, S squishes, R spins, G/
 
 ## Mobile and browser checks
 
-Touch uses Pointer Events and pointer capture, with scrolling/long-press menus suppressed on the playground. Controls have 44px touch targets on phones; narrow screens use two toolbar rows, and popovers are kept inside the viewport. A mobile address-bar height change preserves an active grip; orientation changes release safely. The layout respects display cutouts and home-indicator safe areas.
+Touch uses Pointer Events and pointer capture, with scrolling/long-press menus suppressed on the playground. Controls have 44px touch targets on phones; narrow screens use two toolbar rows, and popovers are kept inside the viewport. A mobile address-bar height change preserves an active grip; orientation changes release safely. The layout respects display cutouts and home-indicator safe areas. On touch devices, the renderer uses an 8×10 drawing grid (at most 198 texture draws with the exact grip vertex), caps the canvas scale at 1.5×, and avoids backdrop blurs. All 525 spring nodes still run; static spring weights are cached and settled nodes skip unnecessary work. Character preparation performs its one-time alpha read without opting into frequent CPU readbacks.
 
 After starting `npm run dev`, optional browser QA can be run with **Node 22+ and Chrome**:
 
@@ -46,7 +46,7 @@ npm run test:browser
 
 Playable characters use the **unmodified official transparent PNGs** in `assets/references/*-transparent.png`. The renderer preserves their aspect ratios, faces, colors, and irregular outlines. A 21 × 25 spring lattice (525 independently moving nodes), local sag, and neighbor coupling animate the actual artwork. Ear and edge nodes flex more, and deformation spreads and settles after release. While squeezing or spinning quickly, a runtime-drawn `> <` expression replaces only the eye regions, then returns to the original face. [Expression-reference images](assets/sources.json) record the manga/anime sources used for line style and reactions. Picking uses the artwork’s alpha mask, so transparent corners do not grab the character. These source PNGs are small (174 px wide); they are smoothed when enlarged and are not claimed to be high-resolution redraws.
 
-The five `assets/scenes/*-clean.png` backgrounds are **AI-assisted edits of official anime episode frames**, made with the built-in Imagegen tool. Existing characters were removed and the occluded scenery reconstructed while retaining the reference linework and colors. They are edited fan assets, not official empty background plates. The original reference frames remain in `assets/scenes/*.jpg`.
+The five `assets/scenes/*-clean.png` background masters are **AI-assisted edits of official anime episode frames**, made with the built-in Imagegen tool. Existing characters were removed and the occluded scenery reconstructed while retaining the reference linework and colors. They are edited fan assets, not official empty background plates. The original reference frames remain in `assets/scenes/*.jpg`. The page serves full-dimension WebP copies (about 346 KB total instead of 9.2 MB) and small, lazy-loaded scene thumbnails. Backgrounds use a static CSS layer and do not get repainted into the animated canvas each frame.
 
 - [Exact source URLs and provenance](assets/sources.json)
 - [Full editing prompts and saved asset paths](assets/art-direction.json)
@@ -61,7 +61,7 @@ Live site: **https://tchLin.github.io/chiikawa-so-cute/**
 
 Repository: **https://github.com/tchLin/chiikawa-so-cute**
 
-The included GitHub Actions workflow checks pushes and pull requests and deploys `main` to GitHub Pages. Pages uses **GitHub Actions** as its source. All asset paths support repository subpaths. Push updates to `main` to publish them automatically.
+The included GitHub Actions workflow checks pushes and pull requests and deploys `main` to GitHub Pages. Pages uses **GitHub Actions** as its source. All asset paths support repository subpaths. Production builds version the stylesheet and every JavaScript module import so a reload gets a consistent release rather than mixing cached engines. Push updates to `main` to publish them automatically.
 
 ## Source files
 
@@ -80,3 +80,5 @@ The included GitHub Actions workflow checks pushes and pull requests and deploys
 | `scripts/` | Dependency-free local server and static build |
 
 The scene images and native Canvas renders of characters under deformation and foot-grab spinning were visually inspected. Regression tests cover slow subpixel input, 60–1000 Hz pointer input with 30–120 fps rendering, small circles, drag-then-spin, pauses, reversals, and grip attachment. Headless Chrome mobile emulation verifies 320×568, 375×812, 390×844, and 844×390 layouts, all pickers, real touch input, combo milestones, height changes during a grip, and translated tab titles. A mobile screenshot was visually inspected. Physical iOS Safari and Android devices have not been tested.
+
+Performance comparison: the same mobile Chrome emulation run with 4× CPU throttling dropped median image draws from 1,051 to 198 per animation frame and median callback processing from 4.5 ms to 1.1 ms. These are emulation measurements, not a physical iPhone frame-rate claim.

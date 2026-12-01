@@ -26,7 +26,8 @@ let lastPat = -1000, lastTone = 0;
 let audioContext = null;
 let saveTimer;
 let assetsReady = false;
-const art = new Map(), backgrounds = new Map();
+const art = new Map();
+const phoneRendering = matchMedia('(pointer: coarse)').matches;
 const combo = createSpinCombo();
 let celebration = null;
 const t = (key, values) => translate(state.language, key, values);
@@ -103,7 +104,7 @@ function resize() {
   const preserveGrip = !!pointer && Math.abs(rect.width - width) < 2;
   if (!preserveGrip) releasePointer(true);
   width = Math.max(1, rect.width); height = Math.max(1, rect.height); floor = Math.min(height * SCENES.find(scene => scene.id === state.scene).floor, height - 100);
-  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const dpr = Math.min(devicePixelRatio || 1, phoneRendering ? 1.5 : 2);
   canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
   ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
   const size = Math.min(320, width * .57, height * .44);
@@ -184,7 +185,7 @@ function setScene(id, notify = false) {
   resize();
   if (bodies[0]) bodies[0].y = floor - bodies[0].size * .48;
   const scene = SCENES.find(item => item.id === id);
-  $('#stage').style.background = scene.tint;
+  $('#stage').style.background = `${scene.tint} url("${scene.file}") center / cover no-repeat`;
   $('#scene-button').setAttribute('aria-label', t('currentScene', { name: t(scene.id) }));
   $$('.scene-card').forEach(button => {
     const active = button.dataset.scene === id;
@@ -192,11 +193,6 @@ function setScene(id, notify = false) {
   });
   if (notify) announce(t('selected', { name: t(scene.id) }));
   persist();
-}
-function cover(image) {
-  const scale = Math.max(width / image.width, height / image.height);
-  const w = image.width * scale, h = image.height * scale;
-  ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
 }
 function drawHeart(p) {
   ctx.save(); ctx.globalAlpha = clamp(p.life / .4, 0, 1) * .8; ctx.translate(p.x, p.y); ctx.scale(p.size / 20, p.size / 20); ctx.fillStyle = p.color;
@@ -216,7 +212,7 @@ function drawBody(body) {
   ctx.rotate(body.angle);
   const breath = reducedMotion || body.held ? 0 : Math.sin(time * 1.9 + CHARACTERS.indexOf(friend) * 2) * .008;
   ctx.scale(1 + body.squash - breath, 1 - body.squash * .7 + breath);
-  drawSoftSprite(ctx, image, body.deformation, body.size, body.size * 1.125);
+  drawSoftSprite(ctx, image, body.deformation, body.size, body.size * 1.125, phoneRendering ? 8 : 12);
   ctx.restore();
 }
 
@@ -244,8 +240,6 @@ function frame(now) {
   const dt = lastTime ? Math.min((now - lastTime) / 1000, .05) : 1 / 60;
   lastTime = now; time += dt;
   ctx.clearRect(0, 0, width, height);
-  const background = backgrounds.get(state.scene);
-  if (background) cover(background);
   for (const body of bodies) {
     const previousAngle = body.angle;
     if (stepBody(body, dt, { width, floor }, state.softness, reducedMotion)) tone(190, .12, 'sine', .02);
@@ -308,7 +302,7 @@ function applyLanguage() {
 function bindUI() {
   $$('.friend-card').forEach(button => button.addEventListener('click', () => { selectFriend(button.dataset.character, true); closePickers(); $('#character-button').focus({ preventScroll: true }); }));
   $$('.tool').forEach(button => button.addEventListener('click', () => setMode(button.dataset.tool)));
-  $('#scene-list').innerHTML = SCENES.map(scene => `<button class="scene-card" data-scene="${scene.id}" aria-pressed="false" aria-label="${scene.name}" title="${scene.name}"><img src="${scene.file}" alt="" width="140" height="95"></button>`).join('');
+  $('#scene-list').innerHTML = SCENES.map(scene => `<button class="scene-card" data-scene="${scene.id}" aria-pressed="false" aria-label="${scene.name}" title="${scene.name}"><img src="${scene.thumbnail}" loading="lazy" decoding="async" alt="" width="140" height="95"></button>`).join('');
   $$('.scene-card').forEach(button => button.addEventListener('click', () => { setScene(button.dataset.scene, true); closePickers(); $('#scene-button').focus({ preventScroll: true }); }));
   for (const id of pickerIds) {
     const button = $(`#${id}-button`), panel = $(`#${id}-picker`);
@@ -405,7 +399,6 @@ async function start() {
   try {
     const results = await Promise.allSettled([
       ...CHARACTERS.map(async friend => art.set(friend.id, prepareCharacter(await loadImage(`./assets/references/${friend.id}-transparent.png`), friend.id))),
-      ...SCENES.map(async scene => backgrounds.set(scene.id, await loadImage(scene.file))),
     ]);
     const failures = results.filter(result => result.status === 'rejected');
     if (failures.length) throw failures[0].reason;

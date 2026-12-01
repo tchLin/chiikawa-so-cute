@@ -192,6 +192,8 @@ test('the site references local assets and ships five attributed anime scenes', 
     assert.ok(source, `${scene.id} has provenance`);
     assert.equal(source.episode, scene.episode);
     assert.ok((await stat(new URL(source.file, root))).size > 1000);
-    assert.ok((await stat(new URL(scene.file, root))).size > 1000, 'clean background is bundled');
+    const deliverySize = (await stat(new URL(scene.file, root))).size;
+    assert.ok(deliverySize > 1000 && deliverySize < 180000, 'clean scene stays within the phone delivery budget');
+    assert.ok((await stat(new URL(scene.thumbnail, root))).size < 15000, 'picker uses a small thumbnail');
   }
 });

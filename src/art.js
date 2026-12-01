@@ -17,7 +17,7 @@ export async function loadImage(src) {
 export function prepareCharacter(image, id) {
   const canvas = document.createElement('canvas');
   canvas.width = 640; canvas.height = 720;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
+  const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas is unavailable');
   const scale = Math.min(564 / image.width, 652 / image.height);
   const width = image.width * scale, height = image.height * scale;
@@ -64,7 +64,7 @@ export function prepareCharacter(image, id) {
 
 // A small strip mesh bends a localized patch of the artwork under the pointer.
 // Undisturbed friends take one draw call; deformation is active only during play.
-export function drawSoftSprite(ctx, image, deform, width, height) {
+export function drawSoftSprite(ctx, image, deform, width, height, detail = 12) {
   const { x, y, dx, dy } = deform;
   if (!deform.mesh?.active && Math.abs(dx) + Math.abs(dy) < .15) {
     ctx.drawImage(image, -width / 2, -height / 2, width, height);
@@ -73,7 +73,14 @@ export function drawSoftSprite(ctx, image, deform, width, height) {
   // Include the exact contact as a mesh vertex so the pinched pixel cannot
   // slide away from the cursor between otherwise evenly spaced mesh points.
   const grid = (count, contact) => [...new Set([...Array.from({ length: count + 1 }, (_, i) => i / count), Math.min(1, Math.max(0, contact))])].sort((a, b) => a - b);
-  const us = grid(deform.mesh?.columns || 20, x), vs = grid(deform.mesh?.rows || 24, y);
+  // Rendering density is independent of the 525-node spring simulation.
+  // Phone-size sprites need fewer patches; keep the exact grip vertex in both.
+  const rowsWanted = Math.round(detail * 1.2);
+  let cached = deform.renderGrid;
+  if (!cached || cached.detail !== detail || cached.x !== x || cached.y !== y) {
+    cached = deform.renderGrid = { detail, x, y, us: grid(detail, x), vs: grid(rowsWanted, y) };
+  }
+  const { us, vs } = cached;
   const columns = us.length - 1, rows = vs.length - 1;
   const points = [];
   for (let row = 0; row <= rows; row++) {

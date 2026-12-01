@@ -68,7 +68,10 @@
       "editedBackground": {
         "file": "assets/scenes/grassland-clean.png",
         "method": "Built-in image_gen reference-image edit",
-        "kind": "AI-assisted fan background cleanup"
+        "kind": "AI-assisted fan background cleanup",
+        "deliveryFile": "assets/scenes/grassland-clean.webp",
+        "thumbnailFile": "assets/scenes/grassland-thumb.webp",
+        "deliveryMethod": "WebP quality 85 at the PNG master dimensions; 280x158 WebP quality 75 thumbnail. PNG masters preserved."
       }
     },
     {
@@ -86,7 +89,10 @@
       "editedBackground": {
         "file": "assets/scenes/cave-clean.png",
         "method": "Built-in image_gen reference-image edit",
-        "kind": "AI-assisted fan background cleanup"
+        "kind": "AI-assisted fan background cleanup",
+        "deliveryFile": "assets/scenes/cave-clean.webp",
+        "thumbnailFile": "assets/scenes/cave-thumb.webp",
+        "deliveryMethod": "WebP quality 85 at the PNG master dimensions; 280x158 WebP quality 75 thumbnail. PNG masters preserved."
       }
     },
     {
@@ -104,7 +110,10 @@
       "editedBackground": {
         "file": "assets/scenes/home-clean.png",
         "method": "Built-in image_gen reference-image edit",
-        "kind": "AI-assisted fan background cleanup"
+        "kind": "AI-assisted fan background cleanup",
+        "deliveryFile": "assets/scenes/home-clean.webp",
+        "thumbnailFile": "assets/scenes/home-thumb.webp",
+        "deliveryMethod": "WebP quality 85 at the PNG master dimensions; 280x158 WebP quality 75 thumbnail. PNG masters preserved."
       }
     },
     {
@@ -135,7 +144,10 @@
       "editedBackground": {
         "file": "assets/scenes/night-clean.png",
         "method": "Built-in image_gen reference-image edit",
-        "kind": "AI-assisted fan background cleanup"
+        "kind": "AI-assisted fan background cleanup",
+        "deliveryFile": "assets/scenes/night-clean.webp",
+        "thumbnailFile": "assets/scenes/night-thumb.webp",
+        "deliveryMethod": "WebP quality 85 at the PNG master dimensions; 280x158 WebP quality 75 thumbnail. PNG masters preserved."
       }
     },
     {
@@ -166,7 +178,10 @@
       "editedBackground": {
         "file": "assets/scenes/forest-clean.png",
         "method": "Built-in image_gen reference-image edit",
-        "kind": "AI-assisted fan background cleanup"
+        "kind": "AI-assisted fan background cleanup",
+        "deliveryFile": "assets/scenes/forest-clean.webp",
+        "thumbnailFile": "assets/scenes/forest-thumb.webp",
+        "deliveryMethod": "WebP quality 85 at the PNG master dimensions; 280x158 WebP quality 75 thumbnail. PNG masters preserved."
       }
     }
   ],
