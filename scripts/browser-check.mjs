@@ -59,9 +59,11 @@ try {
  const afterResize=await evaluate('window.touchChecks.cancel');
  if(!(await evaluate('document.querySelector("#play-canvas").hasPointerCapture(window.touchChecks.id)')))throw new Error('Touch grip lost during height resize');
  if(afterResize!==beforeResize)throw new Error('Height resize cancelled touch');
- await touch('touchEnd');
  const snapshot=await cmd('Page.captureScreenshot',{format:'png'});if (process.env.QA_SCREENSHOT) await writeFile(process.env.QA_SCREENSHOT,Buffer.from(snapshot.data,'base64'));
- console.log('Real mobile-emulated touch spin:',{combo,...await evaluate('window.touchChecks')});
+ if(await evaluate('document.querySelector("#combo-message") !== null'))throw new Error('Effect caption is still present');
+ await touch('touchEnd');
+ if(!(await evaluate('document.querySelector("#spin-combo").hidden && document.querySelector("#combo-count").textContent === "0"')))throw new Error('Release did not reset the combo immediately');
+ console.log('Real mobile-emulated touch spin:' ,{combo,...await evaluate('window.touchChecks')});
  for(const language of ['zh-Hant','zh-Hans','en']){
   await evaluate(`document.querySelector('[data-language="${language}"]').click()`);
   const title=await evaluate('document.title');if(title!==(language==='en'?'zenzen wakanai':'尖尖哇嘎奈'))throw new Error('Wrong translated title');
@@ -70,5 +72,6 @@ try {
  console.log('Titles switch correctly; no browser exceptions.');
  await delay(6000);
  if(!(await evaluate('document.querySelector("#spin-combo").hidden')))throw new Error('Combo did not clear after settling');
- console.log('Combo clears after settling.');
+ if(await evaluate('document.querySelector("#combo-count").textContent') !== '0')throw new Error('Coasting rebuilt the combo');
+ console.log('Release resets the combo immediately; coasting does not rebuild it; no effect captions.');
 } finally {if(ws)ws.close();browser.kill('SIGTERM');await delay(300);browser.kill('SIGKILL');await rm(profile,{recursive:true,force:true}).catch(()=>{});}

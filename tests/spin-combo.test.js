@@ -17,14 +17,15 @@ test('only full turns count; reversing a partial turn and small wobbles do not a
   spin(combo, 1); assert.equal(combo.count, 1);
   spin(combo, 1, -1); assert.equal(combo.count, 2, 'completed turns in either direction count');
 });
-test('combo allows a short pause and coasting, then clears after four seconds at rest', () => {
+test('combo belongs to one hold: pauses preserve it, release resets it, coasting cannot rebuild it', () => {
   const combo = createSpinCombo(); spin(combo, 2);
-  for (let i = 0; i < 180; i++) stepSpinCombo(combo, 0, 1 / 60);
-  assert.equal(combo.count, 2);
-  for (let i = 0; i < 120; i++) stepSpinCombo(combo, turn / 120, 1 / 120);
-  assert.equal(combo.count, 3, 'release momentum can finish another turn');
-  for (let i = 0; i < 250; i++) stepSpinCombo(combo, 0, 1 / 60);
-  assert.deepEqual(combo, createSpinCombo());
+  for (let i = 0; i < 600; i++) stepSpinCombo(combo, 0, 1 / 60, false, true);
+  assert.equal(combo.count, 2, 'a pause while still holding keeps the combo');
+  stepSpinCombo(combo, turn / 120, 1 / 120, false, false);
+  assert.deepEqual(combo, createSpinCombo(), 'release clears count and partial progress immediately');
+  for (let i = 0; i < 480; i++) stepSpinCombo(combo, turn / 120, 1 / 120, false, false);
+  assert.equal(combo.count, 0, 'released momentum never scores');
+  spin(combo, 1); assert.equal(combo.count, 1, 'the next hold starts fresh');
 });
 test('all milestones fire exactly once and the combo caps at 99', () => {
   const combo = createSpinCombo();
@@ -41,17 +42,17 @@ test('unprompted gravity movement never starts a spin combo', () => {
 });
 test('cozy effects stay bounded, expire, and remain still for reduced motion', () => {
   const body = { x: 150, y: 200, size: 200 };
-  const ctx = new Proxy({}, { get: () => () => {} });
+  const ctx = new Proxy({}, { get: (_, name) => name === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {} });
   for (const milestone of MILESTONES) {
     const effect = createCelebration(milestone, body, false, () => .5);
-    assert.ok(effect.particles.length <= 34);
+    assert.ok(effect.particles.length <= 58);
     stepCelebration(effect, .5, false);
     drawCelebration(ctx, effect, body, false, true); drawCelebration(ctx, effect, body, false);
     stepCelebration(effect, 6, false); assert.equal(effect.life, 0);
     const quiet = createCelebration(milestone, body, true, () => .5);
     const positions = quiet.particles.map(p => [p.x, p.y]);
     stepCelebration(quiet, .5, true);
-    assert.equal(quiet.particles.length, 3);
+    assert.equal(quiet.particles.length, 5);
     assert.deepEqual(quiet.particles.map(p => [p.x, p.y]), positions);
   }
 });

@@ -14,8 +14,7 @@ html:lang(zh){font-family:"PingFang TC","PingFang SC","Microsoft JhengHei","Micr
 .spin-combo{position:absolute;top:max(22px,env(safe-area-inset-top));left:max(22px,env(safe-area-inset-left));z-index:2;pointer-events:none;color:#78624f}
 .combo-pill{display:flex;align-items:center;gap:7px;width:max-content;padding:7px 12px;border-radius:20px;background:#fffaf0dc;border:1px solid #fff8;box-shadow:0 3px 18px #7154360c}
 .combo-pill svg{width:17px;height:17px;color:#aa8d6e}.combo-pill strong{font-size:25px;line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums}.combo-limit{font-size:11px;opacity:.65}
-#combo-message{position:absolute;top:calc(100% + 7px);left:2px;display:block;width:max-content;max-width:180px;font-size:12px;line-height:1.4;padding:4px 8px;border-radius:10px;background:#fffaf0d9}
-#combo-message:empty{display:none}.combo-complete .combo-pill{background:#fff1dfe8;border-color:#e3c4a8}.combo-help{font-size:13px;line-height:1.7;margin-top:22px;color:#8f806d}
+.combo-complete .combo-pill{background:#fff1dfe8;border-color:#e3c4a8}.combo-help{font-size:13px;line-height:1.7;margin-top:22px;color:#8f806d}
 html,body{overscroll-behavior:none}#play-canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .language-option{min-height:44px}.stage{height:100vh;height:100dvh}
 @media(max-width:600px){

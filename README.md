@@ -22,7 +22,7 @@ npm run build # self-contained dist/ folder
 The bottom icon toolbar contains character and scene pickers, grab/spin, pet, squish, softness settings, and reset. Language, sound, fullscreen, and help are in the upper corner. Names appear as tooltips; all controls have accessible names. Character and scene pickers stay closed until needed. There is no sidebar, headline, or persistent instructional text. A small combo badge appears only after a full spin and disappears when the combo ends.
 
 - **Grab:** pinch the exact spot you touch. Lift a foot and gravity turns the body/head down; lift near the head and the body hangs underneath. Move in circles to spin continuously around the pinched spot, then release to coast or toss. Small or large circles work wherever you have dragged the character. Rotation follows your current stroke continuously, including slow pointer movement and direction changes. Stop moving to return smoothly to a natural dangle.
-- **Spin combo:** complete full turns in either direction to count up to 99. Reversing a partial turn cancels that partial progress; little wobbles do not count. Continue within four seconds of stopping to keep the combo. Released momentum counts too. Gentle sparkles, hearts, petals, fireflies, blooms, moonlight, stars, and a pastel finale appear at **3, 5, 10, 20, 30, 50, 75, and 99**. Effects stay local to the character, use at most 34 particles, and stay still with reduced motion. Reset, character/scene changes, and switching away from the page clear the combo.
+- **Spin combo:** complete full turns in either direction to count up to 99. Reversing a partial turn cancels that partial progress; little wobbles do not count. Each combo belongs to one continuous hold: pauses while holding keep it, and releasing immediately resets it. Released momentum does not count. Larger sparkles, hearts, petals, fireflies, blooms, moonlight, stars, and a pastel finale appear at **3, 5, 10, 20, 30, 50, 75, and 99**. Effects have no text captions. Bigger particles, a stronger glow, and an expanding ripple celebrate each milestone. They use at most 58 particles, finish fading after release, and stay still with reduced motion. Reset, character/scene changes, and switching away from the page clear the combo.
 - **Pet:** hold and stroke to deform the surface gently and release small hearts.
 - **Squish:** press to compress, drag to stretch, release to wobble.
 - **Character:** switch between Chiikawa, Hachiware, and Usagi. Switching replaces the active character and cancels any active drag.
@@ -72,7 +72,7 @@ The included GitHub Actions workflow checks pushes and pull requests and deploys
 | `src/physics.js` | Pinch constraints, pendulum torque, springs, motion, hit testing, rotation |
 | `src/soft-mesh.js` | Spring lattice simulation and deformation sampling |
 | `src/i18n.js` | English and both Chinese translations, browser language matching |
-| `src/spin-combo.js` | Full-turn counting, grace period, milestones, 99 cap |
+| `src/spin-combo.js` | Full-turn counting per hold, milestones, 99 cap |
 | `src/cozy-effects.js` | Lightweight milestone particles and local glow |
 | `src/scenes.js` | Clean background assets and character ground positions |
 | `assets/art-direction.json` | Imagegen prompts and output manifest |

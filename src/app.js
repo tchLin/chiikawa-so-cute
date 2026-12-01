@@ -166,6 +166,7 @@ function releasePointer(cancelled = false) {
   if (!pointer) return;
   const p = pointer, body = p.body;
   pointer = null;
+  resetCombo(!cancelled);
   if (body.grip) endPinch(body, cancelled, reducedMotion);
   body.held = false; body.squashTarget = 0;
   body.deformation.tx = 0; body.deformation.ty = 0;
@@ -224,16 +225,17 @@ function updateComboUI() {
   badge.hidden = combo.count === 0;
   badge.setAttribute('aria-label', t('comboCount', { count: combo.count }));
   $('#combo-count').textContent = String(combo.count);
-  $('#combo-message').textContent = celebration?.life > 0 ? t(`milestone${celebration.milestone}`) : '';
   badge.classList.toggle('combo-complete', combo.count === 99);
 }
-function resetCombo() {
-  clearSpinCombo(combo); celebration = null; updateComboUI();
+function resetCombo(preserveCelebration = false) {
+  clearSpinCombo(combo);
+  if (!preserveCelebration) celebration = null;
+  updateComboUI();
 }
 function celebrate(milestone, body) {
   celebration = createCelebration(milestone, body, reducedMotion);
   body.happy = 2;
-  announce(`${t('comboCount', { count: milestone })}. ${t(`milestone${milestone}`)}`);
+  announce(t('comboCount', { count: milestone }));
   tone(milestone === 99 ? 784 : 440 + milestone * 3, .35, 'sine', .025);
 }
 
@@ -250,7 +252,7 @@ function frame(now) {
     const previousCount = combo.count;
     const engaged = !!body.grip && Math.abs(body.grip.turnRate) > .45 && body.grip.bend > .25;
     const rotation = Math.abs(body.omega) > .35 ? angleDelta(body.angle, previousAngle) : 0;
-    for (const milestone of stepSpinCombo(combo, rotation, dt, engaged)) celebrate(milestone, body);
+    for (const milestone of stepSpinCombo(combo, rotation, dt, engaged, !!body.grip)) celebrate(milestone, body);
     if (combo.count !== previousCount) {
       if (!combo.count) celebration = null;
       updateComboUI();
@@ -378,7 +380,7 @@ function bindUI() {
     if (event.repeat) return;
     if (key === ' ') affection(body, true);
     if (key === 's') { setMode('squish'); body.squash = .22 + state.softness * .1; body.squashV = 0; affection(body, true); }
-    if (key === 'r') { setMode('grab'); combo.armed = true; body.omega = reducedMotion ? 2 : 12; body.squeezeFace = 1.4; affection(body, true); }
+    if (key === 'r') { setMode('grab'); body.omega = reducedMotion ? 2 : 12; body.squeezeFace = 1.4; affection(body, true); }
     if (key === 'g' || key === 'p') setMode(key === 'g' ? 'grab' : 'pet');
   });
   window.addEventListener('blur', () => { releasePointer(true); resetCombo(); });

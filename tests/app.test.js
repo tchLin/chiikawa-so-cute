@@ -43,7 +43,7 @@ test('the application loads and handles modes, pointer cancellation, scenes, and
   document.querySelectorAll = selector => ({ '.friend-card': friends, '.tool': modes, '.scene-card': scenes, '.language-option': languages })[selector] || [];
   document.hidden = false;
   let rendered = [], rotations = [];
-  const ctx = new Proxy({}, { get: (_, name) => name === 'drawImage' ? image => rendered.push(image) : name === 'rotate' ? angle => rotations.push(angle) : () => {} });
+  const ctx = new Proxy({}, { get: (_, name) => name === 'createRadialGradient' ? () => ({ addColorStop() {} }) : name === 'drawImage' ? image => rendered.push(image) : name === 'rotate' ? angle => rotations.push(angle) : () => {} });
   document.createElement = () => {
     const element = new Element();
     element.getContext = () => new Proxy({
@@ -117,8 +117,12 @@ test('the application loads and handles modes, pointer cancellation, scenes, and
     assert.ok(rotations[0] > Math.PI * 3.5, 'pointer circles produce multiple rotations');
     assert.ok(rendered.some(image => image.hasEyelids), 'fast spin renders the squeezed-eye expression');
     canvas.emit('pointerup', { pointerId: 1 });
+    assert.equal(get('#spin-combo').hidden, true, 'letting go hides the combo immediately');
+    assert.equal(get('#combo-count').textContent, '0');
     const releasedAngle = rotations[0]; tick();
     assert.ok(rotations[0] > releasedAngle, 'spin continues on release');
+    for (let i = 0; i < 60; i++) tick();
+    assert.equal(get('#combo-count').textContent, '0', 'coasting cannot rebuild the combo');
     get('#reset-button').emit('click'); tick();
     assert.equal(get('#spin-combo').hidden, true, 'reset clears the combo');
     assert.ok(rendered.every(image => !image.hasEyelids), 'normal eyes return at rest');
