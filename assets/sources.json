@@ -1,0 +1,206 @@
+{
+  "copyright": "© nagano / chiikawa committee. Official artwork is included for fan-project reference; no redistribution license is asserted.",
+  "officialWebsite": "https://www.anime-chiikawa.jp/",
+  "episodeIndex": "https://www.anime-chiikawa.jp/json/episodeHistories.json",
+  "characters": [
+    {
+      "id": "chiikawa",
+      "name": "Chiikawa",
+      "file": "assets/references/chiikawa-transparent.png",
+      "url": "https://www.anime-chiikawa.jp/images/loading/chiikawa.png",
+      "kind": "official-transparent-character-art",
+      "page": "https://www.anime-chiikawa.jp/"
+    },
+    {
+      "id": "hachiware",
+      "name": "Hachiware",
+      "file": "assets/references/hachiware-transparent.png",
+      "url": "https://www.anime-chiikawa.jp/images/loading/hachiware.png",
+      "kind": "official-transparent-character-art",
+      "page": "https://www.anime-chiikawa.jp/"
+    },
+    {
+      "id": "usagi",
+      "name": "Usagi",
+      "file": "assets/references/usagi-transparent.png",
+      "url": "https://www.anime-chiikawa.jp/images/loading/usagi.png",
+      "kind": "official-transparent-character-art",
+      "page": "https://www.anime-chiikawa.jp/"
+    },
+    {
+      "id": "chiikawa-nameplate",
+      "name": "Chiikawa with Japanese nameplate",
+      "file": "assets/references/chiikawa.png",
+      "url": "https://www.anime-chiikawa.jp/images/img_chara_01_sp.png",
+      "kind": "official-character-reference-art",
+      "page": "https://www.anime-chiikawa.jp/"
+    },
+    {
+      "id": "hachiware-nameplate",
+      "name": "Hachiware with Japanese nameplate",
+      "file": "assets/references/hachiware.png",
+      "url": "https://www.anime-chiikawa.jp/images/img_chara_02_sp.png",
+      "kind": "official-character-reference-art",
+      "page": "https://www.anime-chiikawa.jp/"
+    },
+    {
+      "id": "usagi-nameplate",
+      "name": "Usagi with Japanese nameplate",
+      "file": "assets/references/usagi.png",
+      "url": "https://www.anime-chiikawa.jp/images/img_chara_03_sp.png",
+      "kind": "official-character-reference-art",
+      "page": "https://www.anime-chiikawa.jp/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "grassland",
+      "name": "Grassland",
+      "file": "assets/scenes/grassland.jpg",
+      "url": "https://www.anime-chiikawa.jp/images/episodes/080.jpg",
+      "page": "https://www.anime-chiikawa.jp/",
+      "episode": 80,
+      "episodeTitle": "「どんどん撮ろう」",
+      "kind": "official-anime-episode-still",
+      "width": 600,
+      "height": 338,
+      "notes": "Unmodified official episode thumbnail. Includes characters from the episode; it is not an empty background plate.",
+      "editedBackground": {
+        "file": "assets/scenes/grassland-clean.png",
+        "method": "Built-in image_gen reference-image edit",
+        "kind": "AI-assisted fan background cleanup"
+      }
+    },
+    {
+      "id": "cave",
+      "name": "Hachiware’s cave",
+      "file": "assets/scenes/cave.jpg",
+      "url": "https://www.anime-chiikawa.jp/images/episodes/082.jpg",
+      "page": "https://www.anime-chiikawa.jp/",
+      "episode": 82,
+      "episodeTitle": "「夜空／夜勤」",
+      "kind": "official-anime-episode-still",
+      "width": 600,
+      "height": 338,
+      "notes": "Unmodified official episode thumbnail. Includes characters from the episode; it is not an empty background plate.",
+      "editedBackground": {
+        "file": "assets/scenes/cave-clean.png",
+        "method": "Built-in image_gen reference-image edit",
+        "kind": "AI-assisted fan background cleanup"
+      }
+    },
+    {
+      "id": "home",
+      "name": "Chiikawa’s home",
+      "file": "assets/scenes/home.jpg",
+      "url": "https://www.anime-chiikawa.jp/images/episodes/348.jpg",
+      "page": "https://www.anime-chiikawa.jp/",
+      "episode": 348,
+      "episodeTitle": "「湯豆腐／山登り」",
+      "kind": "official-anime-episode-still",
+      "width": 600,
+      "height": 338,
+      "notes": "Unmodified official episode thumbnail. Includes characters from the episode; it is not an empty background plate.",
+      "editedBackground": {
+        "file": "assets/scenes/home-clean.png",
+        "method": "Built-in image_gen reference-image edit",
+        "kind": "AI-assisted fan background cleanup"
+      }
+    },
+    {
+      "id": "autumn",
+      "name": "Autumn woods",
+      "file": "assets/scenes/autumn.jpg",
+      "url": "https://www.anime-chiikawa.jp/images/episodes/122.jpg",
+      "page": "https://www.anime-chiikawa.jp/",
+      "episode": 122,
+      "episodeTitle": "「紅葉狩り②」",
+      "kind": "official-anime-episode-still",
+      "width": 600,
+      "height": 338,
+      "notes": "Unmodified official episode thumbnail. Includes characters from the episode; it is not an empty background plate."
+    },
+    {
+      "id": "night",
+      "name": "Night grassland",
+      "file": "assets/scenes/night.jpg",
+      "url": "https://www.anime-chiikawa.jp/images/episodes/047.jpg",
+      "page": "https://www.anime-chiikawa.jp/",
+      "episode": 47,
+      "episodeTitle": "「夜ふかし」",
+      "kind": "official-anime-episode-still",
+      "width": 600,
+      "height": 338,
+      "notes": "Unmodified official episode thumbnail. Includes characters from the episode; it is not an empty background plate.",
+      "editedBackground": {
+        "file": "assets/scenes/night-clean.png",
+        "method": "Built-in image_gen reference-image edit",
+        "kind": "AI-assisted fan background cleanup"
+      }
+    },
+    {
+      "id": "ramen",
+      "name": "Ramen shop",
+      "file": "assets/scenes/ramen.jpg",
+      "url": "https://www.anime-chiikawa.jp/images/episodes/125.jpg",
+      "page": "https://www.anime-chiikawa.jp/",
+      "episode": 125,
+      "episodeTitle": "「郎の掲示板／いもむしパン」",
+      "kind": "official-anime-episode-still",
+      "width": 600,
+      "height": 338,
+      "notes": "Unmodified official episode thumbnail. Includes characters from the episode; it is not an empty background plate."
+    },
+    {
+      "id": "forest",
+      "name": "Forest path",
+      "file": "assets/scenes/forest.jpg",
+      "url": "https://www.anime-chiikawa.jp/images/episodes/306.jpg",
+      "page": "https://www.anime-chiikawa.jp/",
+      "episode": 306,
+      "episodeTitle": "「山姥①」",
+      "kind": "official-anime-episode-still",
+      "width": 600,
+      "height": 338,
+      "notes": "Unmodified official episode thumbnail. Includes characters from the episode; it is not an empty background plate.",
+      "editedBackground": {
+        "file": "assets/scenes/forest-clean.png",
+        "method": "Built-in image_gen reference-image edit",
+        "kind": "AI-assisted fan background cleanup"
+      }
+    }
+  ],
+  "font": {
+    "name": "Nunito",
+    "file": "assets/nunito.ttf",
+    "url": "https://github.com/google/fonts/tree/main/ofl/nunito",
+    "license": "SIL Open Font License 1.1",
+    "licenseFile": "assets/Nunito-OFL.txt"
+  },
+  "playgroundArtwork": {
+    "characters": "Unmodified official transparent PNGs from the character entries above, rendered with Canvas deformation.",
+    "scenes": "AI-assisted clean background edits of the official episode frames, using built-in image_gen. Original character silhouettes removed. Not official empty backgrounds.",
+    "promptManifest": "assets/art-direction.json",
+    "expressions": "Runtime-drawn > < eyelid adaptation over the original sprite; only eye regions are repainted. Source PNGs remain unchanged."
+  },
+  "expressionReferences": [
+    {
+      "file": "assets/references/expressions/chiikawa-tickled.jpg",
+      "url": "https://pbs.twimg.com/media/EPxG8_GUEAEnruQ?format=jpg&name=large",
+      "page": "https://chiikawa.hatenablog.jp/entry/matome/2020/02",
+      "notes": "Nagano manga, tickling and closed-eye reaction reference; not used as a playable sprite."
+    },
+    {
+      "file": "assets/references/expressions/hachiware-smiling.png",
+      "url": "https://i0.wp.com/chiikawahk.com/wp-content/uploads/2023/12/image-3.png?resize=515%2C507&ssl=1",
+      "page": "https://chiikawahk.com/hachiware/",
+      "notes": "Anime closed-eye smile and brown line-weight reference; the > < reaction is an original runtime adaptation."
+    },
+    {
+      "file": "assets/references/expressions/usagi-tickled.jpg",
+      "url": "https://pbs.twimg.com/media/FqnjmQ8acAI_sjf?format=jpg&name=large",
+      "page": "https://chiikawa.hatenablog.jp/entry/2021/12/03/143810",
+      "notes": "Nagano manga reference for Usagi handling and reactions; does not depict an exact > < eye pose."
+    }
+  ]
+}

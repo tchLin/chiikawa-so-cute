@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f2df">
+  <meta name="description" content="A quiet Chiikawa playground. Pet, pick up, squish, and spin a little friend in familiar scenes.">
+  <title>Chiikawa · Little Playground</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V5a2 2 0 0 1 4 0v6-8a2 2 0 0 1 4 0v8-6a2 2 0 0 1 4 0v10c0 5-3 7-7 7-3 0-5-2-7-5l-3-4c-2-3 1-5 3-3l2 2Z"/></symbol>
+    <symbol id="i-squish" viewBox="0 0 24 24"><path d="M8 4h8M12 1v6m-3-3 3 3 3-3M8 20h8m-4 3v-6m-3 3 3-3 3 3"/><ellipse cx="12" cy="12" rx="9" ry="3"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-spin" viewBox="0 0 24 24"><path d="M20 8a9 9 0 1 0 1 8M20 3v6h-6"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="m11 4-6 5H2v6h3l6 5V4Zm4 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 3C4 1 0 13 8 18c8 5 14-2 12-15ZM4 21 16 8"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-scene" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m3 18 6-5 4 3 4-6 4 7"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h7m4 0h5M4 17h3m4 0h9"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/></symbol></defs></svg>
+  <main class="stage" id="stage" aria-label="Chiikawa playground" data-i18n-label="stage">
+    <canvas id="play-canvas" tabindex="0" aria-label="Interactive Chiikawa. Arrows move, Space pets, S squishes, R spins, Escape releases." data-i18n-label="canvas" aria-describedby="keyboard-help"><span data-i18n="canvasFallback">Your browser needs Canvas support to play.</span></canvas>
+    <h1 class="sr-only" data-i18n="title">Chiikawa · Little Playground</h1>
+    <p id="keyboard-help" class="sr-only" data-i18n="keyboardHelp">One friend at a time. Choose a character or scene from the icon controls. Use mouse, touch, or keyboard to play.</p>
+    <div id="canvas-error" class="notice" hidden role="alert"></div>
+    <div class="corner-controls" role="group" aria-label="Playground options" data-i18n-label="options">
+      <div class="popover-anchor"><button id="language-button" class="icon-button" aria-label="Language" data-i18n-label="language" data-i18n-tooltip="language" data-tooltip="Language" aria-expanded="false" aria-controls="language-picker"><svg><use href="#i-globe"/></svg></button><div id="language-picker" class="picker language-picker" role="group" aria-label="Language" data-i18n-label="language" hidden><button class="language-option" data-language="en" lang="en" aria-pressed="true">English</button><button class="language-option" data-language="zh-Hant" lang="zh-Hant" aria-pressed="false">繁體中文</button><button class="language-option" data-language="zh-Hans" lang="zh-Hans" aria-pressed="false">简体中文</button></div></div>
+      <button id="sound-button" class="icon-button muted" aria-label="Turn sound on" data-i18n-label="soundOn" aria-pressed="false" data-tooltip="Sound" data-i18n-tooltip="sound"><svg><use href="#i-sound"/></svg></button>
+      <button id="fullscreen-button" class="icon-button" aria-label="Enter fullscreen" data-i18n-label="fullscreen" data-tooltip="Fullscreen" data-i18n-tooltip="fullscreen"><svg><use href="#i-full"/></svg></button>
+      <button id="help-button" class="icon-button" aria-label="Help and credits" data-i18n-label="help" data-tooltip="Help" data-i18n-tooltip="help"><svg><use href="#i-info"/></svg></button>
+    </div>
+    <div class="bottom-controls">
+      <div class="picker-bar" role="group" aria-label="Character and scene" data-i18n-label="pickers">
+        <div class="popover-anchor">
+          <button id="character-button" class="icon-button character-toggle" aria-label="Choose a character" data-i18n-label="character" aria-expanded="false" aria-controls="character-picker" data-tooltip="Character" data-i18n-tooltip="character"><img id="current-character-icon" src="./assets/references/chiikawa-transparent.png" alt="" width="34" height="38"></button>
+          <div id="character-picker" class="picker character-picker" role="group" aria-label="Choose one friend" data-i18n-label="character" hidden>
+            <button class="friend-card" data-character="chiikawa" aria-label="Chiikawa" aria-pressed="true" data-tooltip="Chiikawa"><img src="./assets/references/chiikawa-transparent.png" alt="" width="54" height="58"></button>
+            <button class="friend-card" data-character="hachiware" aria-label="Hachiware" aria-pressed="false" data-tooltip="Hachiware"><img src="./assets/references/hachiware-transparent.png" alt="" width="54" height="60"></button>
+            <button class="friend-card" data-character="usagi" aria-label="Usagi" aria-pressed="false" data-tooltip="Usagi"><img src="./assets/references/usagi-transparent.png" alt="" width="45" height="62"></button>
+          </div>
+        </div>
+        <div class="popover-anchor"><button id="scene-button" class="icon-button" aria-label="Choose a scene" data-i18n-label="scene" aria-expanded="false" aria-controls="scene-picker" data-tooltip="Scene" data-i18n-tooltip="scene"><svg><use href="#i-scene"/></svg></button><div id="scene-picker" class="picker scene-picker" role="group" aria-label="Choose a scene" data-i18n-label="scene" hidden><div id="scene-list"></div></div></div>
+      </div>
+      <div class="tool-tray" role="group" aria-label="Interaction mode" data-i18n-label="modes">
+        <button class="tool icon-button active" data-tool="grab" aria-label="Grab" data-i18n-label="grab" aria-pressed="true" data-tooltip="Grab · G" data-i18n-tooltip="grabTip"><svg><use href="#i-hand"/></svg></button>
+        <button class="tool icon-button" data-tool="pet" aria-label="Pet" data-i18n-label="pet" aria-pressed="false" data-tooltip="Pet · P" data-i18n-tooltip="petTip"><svg><use href="#i-heart"/></svg></button>
+        <button class="tool icon-button" data-tool="squish" aria-label="Squish" data-i18n-label="squish" aria-pressed="false" data-tooltip="Squish · S" data-i18n-tooltip="squishTip"><svg><use href="#i-squish"/></svg></button>
+      </div>
+      <div class="extra-controls">
+        <div class="popover-anchor"><button id="settings-button" class="icon-button" aria-label="Squishiness settings" data-i18n-label="softness" aria-expanded="false" aria-controls="settings-picker" data-tooltip="Squishiness" data-i18n-tooltip="softness"><svg><use href="#i-settings"/></svg></button><div id="settings-picker" class="picker settings-picker" hidden><label for="softness"><span data-i18n="softness">Squishiness</span> <span id="softness-label">Marshmallow</span></label><input id="softness" type="range" min="0" max="100" value="85" aria-valuetext="Marshmallow"></div></div>
+        <button id="reset-button" class="icon-button" aria-label="Reset character position" data-i18n-label="reset" data-tooltip="Reset" data-i18n-tooltip="reset"><svg><use href="#i-reset"/></svg></button>
+      </div>
+    </div>
+    <dialog id="help-dialog"><button class="dialog-close icon-button" data-close aria-label="Close help" data-i18n-label="closeHelp"><svg><use href="#i-close"/></svg></button><h2 data-i18n="helpTitle">A little time together.</h2><div class="help-grid"><p><svg><use href="#i-hand"/></svg><span><b data-i18n="grab">Grab &amp; spin</b><span data-i18n="grabHint">Pinch a limb and lift to let them dangle. Move in circles to spin; release to coast.</span></span></p><p><svg><use href="#i-heart"/></svg><span><b data-i18n="pet">Pet</b><span data-i18n="petHint">Hold and gently stroke your friend.</span></span></p><p><svg><use href="#i-squish"/></svg><span><b data-i18n="squish">Squish</b><span data-i18n="squishHint">Press, stretch, and release.</span></span></p></div><p class="help-keys" data-i18n="keys">Keyboard: arrows move · Space pets · G/P/S select actions · R twirls · Escape releases or closes a picker.</p><details><summary data-i18n="credits">Artwork &amp; credits</summary><p><span data-i18n="attribution">An unofficial fan project. Playable character artwork comes directly from the </span><a href="https://www.anime-chiikawa.jp/" target="_blank" rel="noreferrer" data-i18n="official">official Chiikawa website</a><span data-i18n="copyright">. Characters © nagano / chiikawa committee.</span></p><p data-i18n="backgroundCredits">Backgrounds are AI-assisted cleanups of official episode frames, with the original characters removed. They are edited fan assets, not official empty backgrounds.</p><p><a href="./assets/sources.json" target="_blank" data-i18n="sources">Image sources</a> · <a href="./assets/art-direction.json" target="_blank" data-i18n="prompts">Editing prompts</a> · <a href="https://usa-nade.pages.dev/" target="_blank" rel="noreferrer" data-i18n="inspiration">Usa Nade inspiration</a></p><p data-i18n="privacy">No accounts or analytics. Preferences stay in your browser.</p></details></dialog>
+  </main>
+  <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+  <noscript><p class="notice">Please enable JavaScript to play.</p></noscript>
+</body>
+</html>

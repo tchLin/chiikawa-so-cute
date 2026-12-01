@@ -1,0 +1,67 @@
+# Chiikawa · Little Playground
+
+A quiet, full-screen fan playground with one friend at a time. Native Canvas 2D, JavaScript modules, and CSS; no runtime dependencies or backend.
+
+## Run locally
+
+Requires Node.js 20 or newer. No install step is needed.
+
+```sh
+npm run dev
+```
+
+Open **http://127.0.0.1:4173**. Use an HTTP server rather than opening `index.html` with `file://`.
+
+```sh
+npm run check  # syntax, behavior tests, and production build
+npm run build # self-contained dist/ folder
+```
+
+## Play
+
+The bottom icon toolbar contains character and scene pickers, grab/spin, pet, squish, softness settings, and reset. Language, sound, fullscreen, and help are in the upper corner. Names appear as tooltips; all controls have accessible names. Character and scene pickers stay closed until needed. There is no sidebar, score, headline, or persistent instructional text.
+
+- **Grab:** pinch the exact spot you touch. Lift a foot and gravity turns the body/head down; lift near the head and the body hangs underneath. Move in circles to spin continuously around the pinched spot, then release to coast or toss. Stop moving to return to a natural dangle.
+- **Pet:** hold and stroke to deform the surface gently and release small hearts.
+- **Squish:** press to compress, drag to stretch, release to wobble.
+- **Character:** switch between Chiikawa, Hachiware, and Usagi. Switching replaces the active character and cancels any active drag.
+- **Scene:** grassland, Hachiware’s cave, Chiikawa’s home, forest clearing, or night grassland.
+
+Keyboard: focus the playground; arrows move, Space pets, S squishes, R spins, G/P select modes, and Escape releases or closes a picker. Touch, pen, reduced motion, and page-visibility pausing are supported. English, Traditional Chinese (繁體中文), and Simplified Chinese (简体中文) are available through the globe icon. The browser language provides the initial default. Language, scene, character, and softness preferences stay in the browser. Sound starts off each session.
+
+## Artwork
+
+Playable characters use the **unmodified official transparent PNGs** in `assets/references/*-transparent.png`. The renderer preserves their aspect ratios, faces, colors, and irregular outlines. A 21 × 25 spring lattice (525 independently moving nodes), local sag, and neighbor coupling animate the actual artwork. Ear and edge nodes flex more, and deformation spreads and settles after release. While squeezing or spinning quickly, a runtime-drawn `> <` expression replaces only the eye regions, then returns to the original face. [Expression-reference images](assets/sources.json) record the manga/anime sources used for line style and reactions. Picking uses the artwork’s alpha mask, so transparent corners do not grab the character. These source PNGs are small (174 px wide); they are smoothed when enlarged and are not claimed to be high-resolution redraws.
+
+The five `assets/scenes/*-clean.png` backgrounds are **AI-assisted edits of official anime episode frames**, made with the built-in Imagegen tool. Existing characters were removed and the occluded scenery reconstructed while retaining the reference linework and colors. They are edited fan assets, not official empty background plates. The original reference frames remain in `assets/scenes/*.jpg`.
+
+- [Exact source URLs and provenance](assets/sources.json)
+- [Full editing prompts and saved asset paths](assets/art-direction.json)
+- [Official Chiikawa website](https://www.anime-chiikawa.jp/)
+- [Interaction inspiration: Usa Nade](https://usa-nade.pages.dev/)
+
+This is an unofficial fan project. Characters and source anime imagery belong to Nagano and their respective rights holders; inclusion does not grant an asset redistribution license. Nunito is bundled under the [SIL Open Font License](assets/Nunito-OFL.txt).
+
+## GitHub Pages
+
+Live site: **https://tchLin.github.io/chiikawa-so-cute/**
+
+Repository: **https://github.com/tchLin/chiikawa-so-cute**
+
+The included GitHub Actions workflow checks pushes and pull requests and deploys `main` to GitHub Pages. Pages uses **GitHub Actions** as its source. All asset paths support repository subpaths. Push updates to `main` to publish them automatically.
+
+## Source files
+
+| File | Purpose |
+| --- | --- |
+| `src/app.js` | Single-character lifecycle, input, drawing, popovers, sound, settings |
+| `src/art.js` | Official sprite preparation, alpha masks, local deformation mesh |
+| `src/physics.js` | Pinch constraints, pendulum torque, springs, motion, hit testing, rotation |
+| `src/soft-mesh.js` | Spring lattice simulation and deformation sampling |
+| `src/i18n.js` | English and both Chinese translations, browser language matching |
+| `src/scenes.js` | Clean background assets and character ground positions |
+| `assets/art-direction.json` | Imagegen prompts and output manifest |
+| `tests/` | Interaction wiring, single-character regression, physics, asset checks |
+| `scripts/` | Dependency-free local server and static build |
+
+The scene images and native Canvas renders of all three characters under deformation were visually inspected. Automated checks cover behavior and asset presence; native Chrome preview access timed out, so live desktop/mobile browser QA remains unverified.

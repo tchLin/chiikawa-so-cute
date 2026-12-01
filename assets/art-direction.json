@@ -1,0 +1,41 @@
+{
+  "tool": "Built-in image_gen",
+  "notes": "AI-assisted background edits of the attributed official reference frames. Original frames are preserved. Playable characters use unmodified official transparent artwork.",
+  "assets": [
+    {
+      "id": "grassland",
+      "file": "assets/scenes/grassland-clean.png",
+      "reference": "assets/scenes/grassland.jpg",
+      "method": "Built-in image_gen reference image editing",
+      "prompt": "Use case: precise-object-edit. Asset type: clean background plate for an interactive Chiikawa fan website. Edit the attached official anime frame. Remove only the large upside-down yellow rabbit character and its cast shadow from the center foreground. Continue the pale yellow-green grassy field naturally across the empty area, with sparse hand-drawn grass tufts. Keep the existing blue sky, irregular grey-white clouds, blue-grey mountains, bushes, red-brown wobbly outlines, mottled pale grass colors, and original composition. Preserve the original image's drawing style as closely as possible, including its charming imperfect lines, flat colors with light paper-like paint variation, and sparse details. Produce one polished high-resolution wide 16:9 background, ideally 1536 by 864 or larger. No characters, animals, people, faces, silhouettes, text, logos, watermarks, UI, borders or panels. This is a faithful cleanup of the reference, not a redesign or generic storybook illustration."
+    },
+    {
+      "id": "cave",
+      "file": "assets/scenes/cave-clean.png",
+      "reference": "assets/scenes/cave.jpg",
+      "method": "Built-in image_gen reference image editing",
+      "prompt": "Use case: precise-object-edit. Asset type: clean background plate for an interactive Chiikawa fan website. Edit the attached official anime frame. Remove both pajama-wearing characters and their shadows, the central cardboard table, the food bowl, chopsticks and steam. Keep the small glowing yellow lantern toward the right side. Seamlessly reconstruct the plain grey rocky cave wall and stone floor. Preserve the original irregular brown stone outlines, hatching, softly mottled grey washes, dim cozy lighting, and composition. Preserve the original image's drawing style as closely as possible, including its charming imperfect lines, flat colors with light paper-like paint variation, and sparse details. Produce one polished high-resolution wide 16:9 background, ideally 1536 by 864 or larger. No characters, animals, people, faces, silhouettes, text, logos, watermarks, UI, borders or panels. This is a faithful cleanup of the reference, not a redesign or generic storybook illustration."
+    },
+    {
+      "id": "home",
+      "file": "assets/scenes/home-clean.png",
+      "reference": "assets/scenes/home.jpg",
+      "method": "Built-in image_gen reference image editing",
+      "prompt": "Use case: precise-object-edit. Asset type: clean background plate for an interactive Chiikawa fan website. Edit the attached official anime frame. Remove the central white character, steam, food bowl, green notebook and pink pouch. Keep the pink low round table along the bottom edge but move it slightly lower so only a narrow foreground curve remains; leave a broad empty grey floor for a character to stand. Reconstruct the simple white plaster wall and rectangular dark blue wooden window behind the removed character. Keep the brown uneven ink linework and sparse hatching, original cream/grey/pink palette. Preserve the original image's drawing style as closely as possible, including its charming imperfect lines, flat colors with light paper-like paint variation, and sparse details. Produce one polished high-resolution wide 16:9 background, ideally 1536 by 864 or larger. No characters, animals, people, faces, silhouettes, text, logos, watermarks, UI, borders or panels. This is a faithful cleanup of the reference, not a redesign or generic storybook illustration."
+    },
+    {
+      "id": "forest",
+      "file": "assets/scenes/forest-clean.png",
+      "reference": "assets/scenes/forest.jpg",
+      "method": "Built-in image_gen reference image editing",
+      "prompt": "Use case: precise-object-edit. Asset type: clean background plate for an interactive Chiikawa fan website. Edit the attached official anime frame. Remove the huge yellow rabbit character, its ears, basket and chestnut. Fill the center naturally with the same forest: a quiet clearing with pale mossy grass in the lower half, birch trunks receding into the blue-grey forest in the upper half, green canopy and shrubbery around the edges. Keep the original hand-drawn brown irregular outlines, soft mottled green paint, simple cel-animation visual language. No geometric vector shapes. Preserve the original image's drawing style as closely as possible, including its charming imperfect lines, flat colors with light paper-like paint variation, and sparse details. Produce one polished high-resolution wide 16:9 background, ideally 1536 by 864 or larger. No characters, animals, people, faces, silhouettes, text, logos, watermarks, UI, borders or panels. This is a faithful cleanup of the reference, not a redesign or generic storybook illustration."
+    },
+    {
+      "id": "night",
+      "file": "assets/scenes/night-clean.png",
+      "reference": "assets/scenes/night.jpg",
+      "method": "Built-in image_gen reference image editing",
+      "prompt": "Use case: precise-object-edit. Asset type: clean background plate for an interactive Chiikawa fan website. Edit the attached official anime frame. Remove all three pajama-wearing characters, their shadows, and yellow cheek glows. Reconstruct the same dim charcoal-grey grassy ground across the entire frame, with the original uneven brown-black ink grass tufts and subtly mottled texture. Preserve the overhead perspective, understated dark palette, and hand-drawn original animation style; do not add a horizon, sky, moon, stars or other props. Preserve the original image's drawing style as closely as possible, including its charming imperfect lines, flat colors with light paper-like paint variation, and sparse details. Produce one polished high-resolution wide 16:9 background, ideally 1536 by 864 or larger. No characters, animals, people, faces, silhouettes, text, logos, watermarks, UI, borders or panels. This is a faithful cleanup of the reference, not a redesign or generic storybook illustration."
+    }
+  ]
+}
