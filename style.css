@@ -13,7 +13,7 @@ html:lang(zh){font-family:"PingFang TC","PingFang SC","Microsoft JhengHei","Micr
 /* The score only appears after a full turn, and never intercepts a drag. */
 .spin-combo{position:absolute;top:max(22px,env(safe-area-inset-top));left:max(22px,env(safe-area-inset-left));z-index:2;pointer-events:none;color:#78624f}
 .combo-pill{display:flex;align-items:center;gap:7px;width:max-content;padding:7px 12px;border-radius:20px;background:#fffaf0dc;border:1px solid #fff8;box-shadow:0 3px 18px #7154360c}
-.combo-pill svg{width:17px;height:17px;color:#aa8d6e}.combo-pill strong{font-size:25px;line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums}.combo-limit{font-size:11px;opacity:.65}
+.combo-label{font-size:14px;font-weight:700;color:#92785f}.combo-pill strong{font-size:25px;line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums}
 .combo-complete .combo-pill{background:#fff1dfe8;border-color:#e3c4a8}.combo-help{font-size:13px;line-height:1.7;margin-top:22px;color:#8f806d}
 html,body{overscroll-behavior:none}#play-canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .language-option{min-height:44px}.stage{height:100vh;height:100dvh}
@@ -22,7 +22,7 @@ html,body{overscroll-behavior:none}#play-canvas{-webkit-touch-callout:none;-webk
  .bottom-controls{display:flex;flex-wrap:nowrap;gap:5px;width:max-content;max-width:calc(100% - 24px)}
  .picker-bar,.tool-tray,.extra-controls{gap:0;padding:3px}
  .spin-combo{top:max(14px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left))}
- .combo-pill{gap:4px;padding:8px}.combo-pill strong{font-size:22px}.combo-pill svg{width:15px;height:15px}.combo-limit{font-size:10px}
+ .combo-pill{gap:4px;padding:8px}.combo-pill strong{font-size:22px}.combo-label{font-size:12px}
  .scene-picker{width:min(310px,calc(100vw - 24px))}.picker{max-width:calc(100vw - 24px)}
  .help-grid p,.combo-help{font-size:14px}.help-grid b{font-size:15px}
  input[type=range]{height:24px;margin:12px 0 0}
