@@ -1,7 +1,9 @@
 import { CHARACTERS, loadImage, prepareCharacter, drawSoftSprite } from './art.js';
 import { normalizeLanguage, translate } from './i18n.js';
+import { createSpinCombo, clearSpinCombo, stepSpinCombo } from './spin-combo.js';
+import { createCelebration, stepCelebration, drawCelebration } from './cozy-effects.js';
 import { SCENES } from './scenes.js';
-import { clamp, createBody, stepBody, hitTest, localPoint, beginPinch, movePinch, endPinch, gripWorldPoint } from './physics.js';
+import { clamp, createBody, stepBody, hitTest, localPoint, angleDelta, beginPinch, movePinch, endPinch, gripWorldPoint } from './physics.js';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -25,6 +27,8 @@ let audioContext = null;
 let saveTimer;
 let assetsReady = false;
 const art = new Map(), backgrounds = new Map();
+const combo = createSpinCombo();
+let celebration = null;
 const t = (key, values) => translate(state.language, key, values);
 
 function persist() {
@@ -48,7 +52,7 @@ function selectFriend(id, speak = false) {
     const size = Math.min(320, width * .57, height * .44);
     const body = createBody(id, width / 2, floor - size * .48, size);
     body.hitMask = art.get(id)?.hitMask;
-    bodies = [body]; particles = [];
+    bodies = [body]; particles = []; resetCombo();
   }
   state.selected = id;
   $$('.friend-card').forEach(button => { const active = button.dataset.character === id; button.classList.toggle('selected', active); button.setAttribute('aria-pressed', String(active)); });
@@ -60,6 +64,7 @@ function selectFriend(id, speak = false) {
 }
 function setMode(mode) {
   releasePointer(true);
+  if (state.mode !== mode) resetCombo();
   state.mode = mode;
   $$('.tool').forEach(button => { const active = button.dataset.tool === mode; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
   closePickers();
@@ -91,16 +96,19 @@ function tone(frequency, duration = .12, type = 'sine', volume = .035) {
 }
 
 function resize() {
-  releasePointer(true);
   const previousWidth = width, previousHeight = height;
   const rect = canvas.getBoundingClientRect();
+  // Mobile browser bars can resize the visible height during a touch gesture.
+  // Keep that grip intact; orientation/width changes still cancel safely.
+  const preserveGrip = !!pointer && Math.abs(rect.width - width) < 2;
+  if (!preserveGrip) releasePointer(true);
   width = Math.max(1, rect.width); height = Math.max(1, rect.height); floor = Math.min(height * SCENES.find(scene => scene.id === state.scene).floor, height - 100);
   const dpr = Math.min(devicePixelRatio || 1, 2);
   canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
   ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
   const size = Math.min(320, width * .57, height * .44);
   if (!bodies.length) selectFriend(state.selected);
-  else bodies.forEach(body => {
+  else if (!preserveGrip) bodies.forEach(body => {
     body.size = size; body.x = clamp(body.x / previousWidth * width, size * .45, width - size * .45);
     body.y = clamp(body.y / previousHeight * height, size * .53, floor - size * .48);
     body.vx = 0; body.vy = 0;
@@ -110,7 +118,7 @@ function coordinates(event) { const rect = canvas.getBoundingClientRect(); retur
 function pointOn(body, point) { const p = localPoint(body, point); return { x: .5 + p.x / body.size, y: .5 + p.y / (body.size * 1.125) }; }
 
 function press(event) {
-  if (!assetsReady || pointer || event.button !== 0) return;
+  if (!assetsReady || pointer || event.isPrimary === false || event.button !== 0) return;
   const point = coordinates(event);
   const body = [...bodies].reverse().find(body => hitTest(body, point));
   if (!body) return;
@@ -170,6 +178,7 @@ function releasePointer(cancelled = false) {
 }
 
 function setScene(id, notify = false) {
+  if (state.scene !== id) resetCombo();
   state.scene = id;
   resize();
   if (bodies[0]) bodies[0].y = floor - bodies[0].size * .48;
@@ -210,6 +219,24 @@ function drawBody(body) {
   ctx.restore();
 }
 
+function updateComboUI() {
+  const badge = $('#spin-combo');
+  badge.hidden = combo.count === 0;
+  badge.setAttribute('aria-label', t('comboCount', { count: combo.count }));
+  $('#combo-count').textContent = String(combo.count);
+  $('#combo-message').textContent = celebration?.life > 0 ? t(`milestone${celebration.milestone}`) : '';
+  badge.classList.toggle('combo-complete', combo.count === 99);
+}
+function resetCombo() {
+  clearSpinCombo(combo); celebration = null; updateComboUI();
+}
+function celebrate(milestone, body) {
+  celebration = createCelebration(milestone, body, reducedMotion);
+  body.happy = 2;
+  announce(`${t('comboCount', { count: milestone })}. ${t(`milestone${milestone}`)}`);
+  tone(milestone === 99 ? 784 : 440 + milestone * 3, .35, 'sine', .025);
+}
+
 function frame(now) {
   if (document.hidden || !ctx) { animationId = 0; return; }
   const dt = lastTime ? Math.min((now - lastTime) / 1000, .05) : 1 / 60;
@@ -218,11 +245,25 @@ function frame(now) {
   const background = backgrounds.get(state.scene);
   if (background) cover(background);
   for (const body of bodies) {
+    const previousAngle = body.angle;
     if (stepBody(body, dt, { width, floor }, state.softness, reducedMotion)) tone(190, .12, 'sine', .02);
+    const previousCount = combo.count;
+    const engaged = !!body.grip && Math.abs(body.grip.turnRate) > .45 && body.grip.bend > .25;
+    const rotation = Math.abs(body.omega) > .35 ? angleDelta(body.angle, previousAngle) : 0;
+    for (const milestone of stepSpinCombo(combo, rotation, dt, engaged)) celebrate(milestone, body);
+    if (combo.count !== previousCount) {
+      if (!combo.count) celebration = null;
+      updateComboUI();
+      if (combo.count === 1) announce(t('comboCount', { count: 1 }));
+    }
     if (!body.grip && (state.mode !== 'squish' || pointer?.body !== body)) body.squashTarget = 0;
     if (!body.grip && (!pointer || pointer.body !== body || performance.now() - pointer.lastTime > 120)) { body.deformation.tx *= .8; body.deformation.ty *= .8; }
   }
+  stepCelebration(celebration, dt, reducedMotion);
+  if (celebration?.life === 0) { celebration = null; updateComboUI(); }
+  if (bodies[0]) drawCelebration(ctx, celebration, bodies[0], reducedMotion, true);
   bodies.forEach(drawBody);
+  if (bodies[0]) drawCelebration(ctx, celebration, bodies[0], reducedMotion);
   if (pointer?.body.grip) {
     const contact = gripWorldPoint(pointer.body);
     ctx.save(); ctx.globalAlpha = .45; ctx.strokeStyle = '#fffdf0'; ctx.lineWidth = 1.5;
@@ -239,12 +280,13 @@ function reset() {
     Object.assign(body, createBody(body.id, width / 2, floor - body.size * .48, body.size));
     body.hitMask = art.get(body.id)?.hitMask;
   }
-  particles = []; announce(t('resetDone'));
+  particles = []; resetCombo(); announce(t('resetDone'));
 }
 
 function applyLanguage() {
   document.documentElement.lang = state.language;
   document.title = t('title');
+  updateComboUI();
   $('meta[name="description"]').setAttribute('content', t('description'));
   $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $$('[data-i18n-label]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nLabel)));
@@ -272,7 +314,14 @@ function bindUI() {
       releasePointer(true);
       const opening = panel.hidden;
       closePickers(); panel.hidden = !opening; button.setAttribute('aria-expanded', String(opening));
-      if (opening) panel.querySelector('button, input')?.focus({ preventScroll: true });
+      if (opening) {
+        // Keep every picker inside the viewport, including a 320px phone.
+        panel.style.transform = '';
+        const rect = panel.getBoundingClientRect();
+        const shift = Math.max(0, 12 - rect.left) + Math.min(0, width - 12 - rect.right);
+        panel.style.transform = `translateX(${shift}px)`;
+        panel.querySelector('button, input')?.focus({ preventScroll: true });
+      }
     });
   }
   document.addEventListener('pointerdown', event => {
@@ -329,14 +378,14 @@ function bindUI() {
     if (event.repeat) return;
     if (key === ' ') affection(body, true);
     if (key === 's') { setMode('squish'); body.squash = .22 + state.softness * .1; body.squashV = 0; affection(body, true); }
-    if (key === 'r') { setMode('grab'); body.omega = reducedMotion ? 2 : 12; body.squeezeFace = 1.4; affection(body, true); }
+    if (key === 'r') { setMode('grab'); combo.armed = true; body.omega = reducedMotion ? 2 : 12; body.squeezeFace = 1.4; affection(body, true); }
     if (key === 'g' || key === 'p') setMode(key === 'g' ? 'grab' : 'pet');
   });
-  window.addEventListener('blur', () => releasePointer(true));
+  window.addEventListener('blur', () => { releasePointer(true); resetCombo(); });
   motionQuery.addEventListener('change', event => { reducedMotion = event.matches; });
   document.addEventListener('visibilitychange', () => {
     releasePointer(true);
-    if (document.hidden) { cancelAnimationFrame(animationId); animationId = 0; audioContext?.suspend().catch(() => {}); }
+    if (document.hidden) { resetCombo(); cancelAnimationFrame(animationId); animationId = 0; audioContext?.suspend().catch(() => {}); }
     else { lastTime = 0; if (state.sound) audioContext?.resume().catch(() => {}); if (!animationId) animationId = requestAnimationFrame(frame); }
   });
   new ResizeObserver(resize).observe(stage);

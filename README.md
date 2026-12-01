@@ -1,4 +1,4 @@
-# Chiikawa · Little Playground
+# zenzen wakanai · 尖尖哇嘎奈
 
 A quiet, full-screen fan playground with one friend at a time. Native Canvas 2D, JavaScript modules, and CSS; no runtime dependencies or backend.
 
@@ -19,15 +19,28 @@ npm run build # self-contained dist/ folder
 
 ## Play
 
-The bottom icon toolbar contains character and scene pickers, grab/spin, pet, squish, softness settings, and reset. Language, sound, fullscreen, and help are in the upper corner. Names appear as tooltips; all controls have accessible names. Character and scene pickers stay closed until needed. There is no sidebar, score, headline, or persistent instructional text.
+The bottom icon toolbar contains character and scene pickers, grab/spin, pet, squish, softness settings, and reset. Language, sound, fullscreen, and help are in the upper corner. Names appear as tooltips; all controls have accessible names. Character and scene pickers stay closed until needed. There is no sidebar, headline, or persistent instructional text. A small combo badge appears only after a full spin and disappears when the combo ends.
 
 - **Grab:** pinch the exact spot you touch. Lift a foot and gravity turns the body/head down; lift near the head and the body hangs underneath. Move in circles to spin continuously around the pinched spot, then release to coast or toss. Small or large circles work wherever you have dragged the character. Rotation follows your current stroke continuously, including slow pointer movement and direction changes. Stop moving to return smoothly to a natural dangle.
+- **Spin combo:** complete full turns in either direction to count up to 99. Reversing a partial turn cancels that partial progress; little wobbles do not count. Continue within four seconds of stopping to keep the combo. Released momentum counts too. Gentle sparkles, hearts, petals, fireflies, blooms, moonlight, stars, and a pastel finale appear at **3, 5, 10, 20, 30, 50, 75, and 99**. Effects stay local to the character, use at most 34 particles, and stay still with reduced motion. Reset, character/scene changes, and switching away from the page clear the combo.
 - **Pet:** hold and stroke to deform the surface gently and release small hearts.
 - **Squish:** press to compress, drag to stretch, release to wobble.
 - **Character:** switch between Chiikawa, Hachiware, and Usagi. Switching replaces the active character and cancels any active drag.
 - **Scene:** grassland, Hachiware’s cave, Chiikawa’s home, forest clearing, or night grassland.
 
 Keyboard: focus the playground; arrows move, Space pets, S squishes, R spins, G/P select modes, and Escape releases or closes a picker. Touch, pen, reduced motion, and page-visibility pausing are supported. English, Traditional Chinese (繁體中文), and Simplified Chinese (简体中文) are available through the globe icon. The browser language provides the initial default. Language, scene, character, and softness preferences stay in the browser. Sound starts off each session.
+
+## Mobile and browser checks
+
+Touch uses Pointer Events and pointer capture, with scrolling/long-press menus suppressed on the playground. Controls have 44px touch targets on phones; narrow screens use two toolbar rows, and popovers are kept inside the viewport. A mobile address-bar height change preserves an active grip; orientation changes release safely. The layout respects display cutouts and home-indicator safe areas.
+
+After starting `npm run dev`, optional browser QA can be run with **Node 22+ and Chrome**:
+
+```sh
+npm run test:browser
+```
+
+`CHROME_BIN` can select an installed Chrome executable, `PREVIEW_URL` can select a preview URL, and `QA_SCREENSHOT` can save the combo screenshot. This uses an isolated temporary headless profile and closes it afterward.
 
 ## Artwork
 
@@ -59,9 +72,11 @@ The included GitHub Actions workflow checks pushes and pull requests and deploys
 | `src/physics.js` | Pinch constraints, pendulum torque, springs, motion, hit testing, rotation |
 | `src/soft-mesh.js` | Spring lattice simulation and deformation sampling |
 | `src/i18n.js` | English and both Chinese translations, browser language matching |
+| `src/spin-combo.js` | Full-turn counting, grace period, milestones, 99 cap |
+| `src/cozy-effects.js` | Lightweight milestone particles and local glow |
 | `src/scenes.js` | Clean background assets and character ground positions |
 | `assets/art-direction.json` | Imagegen prompts and output manifest |
 | `tests/` | Interaction wiring, single-character regression, physics, asset checks |
 | `scripts/` | Dependency-free local server and static build |
 
-The scene images and native Canvas renders of characters under deformation and foot-grab spinning were visually inspected. Regression tests cover slow subpixel input, 60–1000 Hz pointer input with 30–120 fps rendering, small circles, drag-then-spin, pauses, reversals, and grip attachment. Automated checks cover behavior and asset presence; native Chrome preview access timed out, so live desktop/mobile browser QA remains unverified.
+The scene images and native Canvas renders of characters under deformation and foot-grab spinning were visually inspected. Regression tests cover slow subpixel input, 60–1000 Hz pointer input with 30–120 fps rendering, small circles, drag-then-spin, pauses, reversals, and grip attachment. Headless Chrome mobile emulation verifies 320×568, 375×812, 390×844, and 844×390 layouts, all pickers, real touch input, combo milestones, height changes during a grip, and translated tab titles. A mobile screenshot was visually inspected. Physical iOS Safari and Android devices have not been tested.

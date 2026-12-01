@@ -75,6 +75,8 @@ test('the application loads and handles modes, pointer cancellation, scenes, and
     tick();
     assert.equal(get('#canvas-error').textContent, '');
     assert.equal(canvas.width, 1800);
+    assert.equal(document.title, 'zenzen wakanai');
+    assert.equal(get('#spin-combo').hidden, true);
     assert.equal(friends[0].getAttribute('aria-pressed'), 'true');
 
     modes[1].emit('click'); down();
@@ -110,12 +112,15 @@ test('the application loads and handles modes, pointer cancellation, scenes, and
       canvas.emit('pointermove', { pointerId: 1, clientX: 450 + Math.cos(angle) * 60, clientY: centerY + Math.sin(angle) * 60 });
       tick();
     }
+    assert.equal(get('#spin-combo').hidden, false);
+    assert.ok(Number(get('#combo-count').textContent) >= 1, 'real pointer circles update the combo');
     assert.ok(rotations[0] > Math.PI * 3.5, 'pointer circles produce multiple rotations');
     assert.ok(rendered.some(image => image.hasEyelids), 'fast spin renders the squeezed-eye expression');
     canvas.emit('pointerup', { pointerId: 1 });
     const releasedAngle = rotations[0]; tick();
     assert.ok(rotations[0] > releasedAngle, 'spin continues on release');
     get('#reset-button').emit('click'); tick();
+    assert.equal(get('#spin-combo').hidden, true, 'reset clears the combo');
     assert.ok(rendered.every(image => !image.hasEyelids), 'normal eyes return at rest');
 
     for (const [index, scene] of scenes.entries()) {
@@ -146,6 +151,7 @@ test('the application loads and handles modes, pointer cancellation, scenes, and
       assert.equal(get('#language-picker').hidden, false);
       languages[index].emit('click');
       assert.equal(document.documentElement.lang, languages[index].dataset.language);
+      assert.equal(document.title, '尖尖哇嘎奈');
       assert.equal(get('#language-picker').hidden, true);
       assert.equal(get('#softness').getAttribute('aria-valuetext'), expected);
       assert.match(get('#scene-button').getAttribute('aria-label'), /草原/);
@@ -156,6 +162,7 @@ test('the application loads and handles modes, pointer cancellation, scenes, and
     await new Promise(resolve => setTimeout(resolve, 230));
     assert.equal(stored.language, 'zh-Hans');
     languages[0].emit('click');
+    assert.equal(document.title, 'zenzen wakanai');
     get('#help-button').emit('click'); assert.equal(get('#help-dialog').open, true);
     document.hidden = true; document.emit('visibilitychange');
     assert.equal(tasks.size, 0);

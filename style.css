@@ -9,3 +9,35 @@
 .language-option{border:0;border-radius:10px;background:transparent;color:var(--ink,#55483e);padding:10px 12px;text-align:left;cursor:pointer;font:inherit;font-size:14px;white-space:nowrap}
 .language-option:hover,.language-option[aria-pressed="true"]{background:#eee7d4}
 html:lang(zh){font-family:"PingFang TC","PingFang SC","Microsoft JhengHei","Microsoft YaHei",sans-serif}
+
+/* The score only appears after a full turn, and never intercepts a drag. */
+.spin-combo{position:absolute;top:max(22px,env(safe-area-inset-top));left:max(22px,env(safe-area-inset-left));z-index:2;pointer-events:none;color:#78624f}
+.combo-pill{display:flex;align-items:center;gap:7px;width:max-content;padding:7px 12px;border-radius:20px;background:#fffaf0dc;border:1px solid #fff8;box-shadow:0 3px 18px #7154360c}
+.combo-pill svg{width:17px;height:17px;color:#aa8d6e}.combo-pill strong{font-size:25px;line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums}.combo-limit{font-size:11px;opacity:.65}
+#combo-message{position:absolute;top:calc(100% + 7px);left:2px;display:block;width:max-content;max-width:180px;font-size:12px;line-height:1.4;padding:4px 8px;border-radius:10px;background:#fffaf0d9}
+#combo-message:empty{display:none}.combo-complete .combo-pill{background:#fff1dfe8;border-color:#e3c4a8}.combo-help{font-size:13px;line-height:1.7;margin-top:22px;color:#8f806d}
+html,body{overscroll-behavior:none}#play-canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.language-option{min-height:44px}.stage{height:100vh;height:100dvh}
+@media(max-width:600px){
+ .corner-controls .icon-button,.icon-button,.tool-tray .icon-button{width:44px;height:44px}
+ .bottom-controls{display:flex;flex-wrap:nowrap;gap:5px;width:max-content;max-width:calc(100% - 24px)}
+ .picker-bar,.tool-tray,.extra-controls{gap:0;padding:3px}
+ .spin-combo{top:max(14px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left))}
+ .combo-pill{gap:4px;padding:8px}.combo-pill strong{font-size:22px}.combo-pill svg{width:15px;height:15px}.combo-limit{font-size:10px}
+ .scene-picker{width:min(310px,calc(100vw - 24px))}.picker{max-width:calc(100vw - 24px)}
+ .help-grid p,.combo-help{font-size:14px}.help-grid b{font-size:15px}
+ input[type=range]{height:24px;margin:12px 0 0}
+}
+@media(max-width:359px){
+ .bottom-controls{display:grid;grid-template-columns:auto auto;gap:6px}
+ .tool-tray{grid-column:1 / -1;grid-row:1;justify-self:center}
+ .picker-bar{grid-column:1;grid-row:2}.extra-controls{grid-column:2;grid-row:2}
+ .corner-controls{gap:1px;right:max(10px,env(safe-area-inset-right))}
+ .combo-pill{gap:3px;padding:8px 6px}.combo-pill strong{font-size:20px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .bottom-controls{bottom:max(10px,env(safe-area-inset-bottom))}
+ .corner-controls{top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+ .spin-combo{top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left))}
+ .picker{max-height:calc(100dvh - 90px);overflow:auto}
+}
