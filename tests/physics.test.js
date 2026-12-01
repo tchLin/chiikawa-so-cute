@@ -153,24 +153,104 @@ test('picking follows a visibly stretched part of the sprite', () => {
   assert.equal(hitTest(body, { x: 300, y: 240 }), false);
 });
 
- test('straight dragging stays a pinch and circular motion releases back to a dangle', () => {
-  const body = createBody('chiikawa', 450, 260, 200);
-  const grip = beginPinch(body, { x: 510, y: 260 });
-  for (let i = 1; i <= 60; i++) {
-    movePinch(body, { x: 510 + i, y: 260 }); stepBody(body, 1 / 60, bounds);
-    assert.equal(grip.rotating, false);
+test('circles still spin after a long drag and a pause, in either direction', () => {
+  for (const direction of [-1, 1]) {
+    const body = createBody('chiikawa', 450, 260, 200);
+    const grip = beginPinch(body, { x: 510, y: 260 });
+    for (let i = 1; i <= 120; i++) {
+      movePinch(body, { x: 510 + i * 2.5, y: 260 }); stepBody(body, 1 / 120, bounds);
+    }
+    simulate(body, .5);
+    const start = body.angle;
+    for (let i = 1; i <= 360; i++) {
+      const a = direction * i / 360 * Math.PI * 4;
+      movePinch(body, { x: 750 + Math.cos(a) * 60, y: 260 + Math.sin(a) * 60 });
+      stepBody(body, 1 / 120, bounds);
+      const p = gripWorldPoint(body);
+      assert.ok(Math.hypot(p.x - grip.x, p.y - grip.y) < .00001);
+    }
+    assert.ok(direction * (body.angle - start) > Math.PI * 3.5, 'two circles still give nearly two turns');
+    // A pause returns smoothly to a dangle without an arbitrary mode timeout.
+    let previous = body.omega;
+    for (let i = 0; i < 60; i++) {
+      stepBody(body, 1 / 120, bounds);
+      assert.ok(Math.abs(body.omega - previous) < .6, 'no sudden speed change when pausing');
+      previous = body.omega;
+    }
+    simulate(body, 12);
+    assert.ok(body.y > grip.y, 'body settles below the held spot');
+    assert.ok(Math.abs(body.omega) < .05);
   }
-  endPinch(body, true);
-  Object.assign(body, createBody('chiikawa', 450, 260, 200));
+});
+
+test('small circles rotate steadily instead of stalling every half-turn', () => {
+  for (const radius of [20, 30, 60]) for (const direction of [-1, 1]) {
+    const body = createBody('chiikawa', 450, 260, 200);
+    beginPinch(body, { x: 510, y: 260 });
+    const rate = direction * Math.PI * 4 / 3;
+    const speeds = [];
+    for (let i = 1; i <= 360; i++) {
+      const a = rate * i / 120;
+      movePinch(body, { x: 510 - radius + radius * Math.cos(a), y: 260 + radius * Math.sin(a) });
+      stepBody(body, 1 / 120, bounds);
+      if (i > 120) speeds.push(body.omega);
+    }
+    assert.ok(direction * body.angle > Math.PI * 3.5);
+    assert.ok(speeds.every(speed => direction * speed > Math.abs(rate) * .8), 'motion does not stall or reverse');
+    const mean = speeds.reduce((sum, speed) => sum + speed, 0) / speeds.length;
+    const deviation = Math.sqrt(speeds.reduce((sum, speed) => sum + (speed - mean) ** 2, 0) / speeds.length);
+    assert.ok(deviation < .3, `steady circular input should give steady rotation: ${deviation}`);
+  }
+});
+
+test('subpixel pointer events and different rendering rates give the same turns', () => {
+  const angles = [];
+  for (const fps of [30, 60, 120]) for (const pointerHz of [60, 240, 1000]) {
+    const body = createBody('chiikawa', 450, 260, 200);
+    beginPinch(body, { x: 510, y: 260 });
+    let event = 1;
+    for (let frame = 1; frame <= fps * 8; frame++) {
+      const now = frame / fps;
+      while (event / pointerHz <= now + 1e-9) {
+        const angle = event / pointerHz * Math.PI / 2;
+        movePinch(body, { x: 450 + 60 * Math.cos(angle), y: 260 + 60 * Math.sin(angle) });
+        event++;
+      }
+      stepBody(body, 1 / fps, bounds);
+    }
+    assert.ok(Math.abs(body.angle - Math.PI * 4) < .25, 'two slow circles produce two turns');
+    angles.push(body.angle);
+  }
+  assert.ok(Math.max(...angles) - Math.min(...angles) < .1, 'device and frame rate do not change the gesture');
+});
+
+test('reversing a circular stroke brakes smoothly and follows the new direction', () => {
+  const body = createBody('usagi', 450, 260, 200);
   beginPinch(body, { x: 510, y: 260 });
-  for (let i = 1; i <= 180; i++) {
-    const a = -i / 180 * Math.PI * 4;
-    movePinch(body, { x: 450 + Math.cos(a) * 60, y: 260 + Math.sin(a) * 60 }); stepBody(body, 1 / 60, bounds);
+  let angle = 0;
+  for (let i = 0; i < 480; i++) {
+    angle += (i < 240 ? 1 : -1) * Math.PI / 180;
+    movePinch(body, { x: 450 + 60 * Math.cos(angle), y: 260 + 60 * Math.sin(angle) });
+    const previous = body.omega;
+    stepBody(body, 1 / 120, bounds);
+    assert.ok(Math.abs(body.omega - previous) < .6, 'direction changes do not snap');
+    if (i === 280) assert.ok(body.omega < -.8, 'responds to reversal within a third of a second');
   }
-  assert.ok(body.angle < -Math.PI * 3, 'counterclockwise circles also rotate');
-  assert.equal(body.grip.rotating, true);
-  simulate(body, .4);
-  assert.equal(body.grip.rotating, false, 'stationary pointer returns to gravity');
+  assert.ok(body.omega < -1.5);
+  const releasedAngle = body.angle;
+  endPinch(body);
+  stepBody(body, 1 / 60, bounds);
+  assert.ok(body.angle < releasedAngle, 'release keeps the latest direction, not an old target');
+});
+
+test('straight center drags and reversals do not invent a half-turn', () => {
+  const body = createBody('chiikawa', 450, 260, 200);
+  beginPinch(body, { x: 450, y: 260 });
+  for (let i = 0; i < 240; i++) {
+    movePinch(body, { x: 450 + 50 * Math.sin(i / 120 * Math.PI), y: 260 });
+    stepBody(body, 1 / 120, bounds);
+    assert.ok(Math.abs(body.angle) < .4, 'straight movement should mostly carry the character');
+  }
 });
 
 test('525 spring nodes deform locally, lag independently, and settle safely', () => {

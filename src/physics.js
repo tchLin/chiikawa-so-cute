@@ -10,9 +10,7 @@ export function createBody(id, x, y, size = 190) {
 export function beginPinch(body, point) {
   const local = localPoint(body, point);
   body.grip = { local, x: point.x, y: point.y, targetX: point.x, targetY: point.y,
-    vx: 0, vy: 0, ax: 0, ay: 0, turnTarget: body.angle, rotating: false,
-    centerX: body.x, centerY: body.y, lastAngle: Math.atan2(point.y - body.y, point.x - body.x),
-    arc: 0, pathTurn: 0, heading: null, sinceMove: 0 };
+    vx: 0, vy: 0, flowX: 0, flowY: 0, turnRate: 0, bend: 0 };
   body.held = true;
   body.vx = 0; body.vy = 0;
   // An exactly centered foot grip is an unstable upside-down pendulum. A tiny
@@ -25,21 +23,6 @@ export function beginPinch(body, point) {
 export function movePinch(body, point) {
   const grip = body.grip;
   if (!grip) return;
-  const dx = point.x - grip.targetX, dy = point.y - grip.targetY;
-  const radius = Math.hypot(point.x - grip.centerX, point.y - grip.centerY);
-  if (Math.hypot(dx, dy) > .5 && radius > body.size * .08) {
-    const heading = Math.atan2(dy, dx);
-    const angle = Math.atan2(point.y - grip.centerY, point.x - grip.centerX);
-    const delta = angleDelta(angle, grip.lastAngle);
-    if (grip.heading !== null) grip.pathTurn += angleDelta(heading, grip.heading);
-    grip.arc += delta;
-    if (!grip.rotating && radius < body.size * 1.8 && Math.abs(grip.arc) > .65 && Math.abs(grip.pathTurn) > .45 && grip.arc * grip.pathTurn > 0) {
-      grip.rotating = true; grip.turnTarget = body.angle;
-    }
-    if (grip.rotating) { grip.turnTarget += delta; body.squeezeFace = .5; }
-    grip.lastAngle = angle; grip.heading = heading;
-    grip.sinceMove = 0;
-  }
   grip.targetX = point.x; grip.targetY = point.y;
 }
 
@@ -58,43 +41,61 @@ export function endPinch(body, cancelled = false, reducedMotion = false) {
 
 function stepPinch(body, h, softness, reduced) {
   const grip = body.grip;
-  grip.sinceMove += h;
-  if (grip.rotating && grip.sinceMove > .2) {
-    grip.rotating = false; grip.arc = 0; grip.pathTurn = 0; grip.heading = null;
-    grip.centerX = body.x; grip.centerY = body.y;
-    grip.lastAngle = Math.atan2(grip.targetY - body.y, grip.targetX - body.x);
-  }
-
-  const follow = 1 - Math.exp(-42 * h);
+  // Read the hand's movement once per physics step, not per pointer event.
+  // This keeps subpixel moves and high-polling-rate devices just as responsive.
+  const follow = 1 - Math.exp(-60 * h);
   const dx = (grip.targetX - grip.x) * follow, dy = (grip.targetY - grip.y) * follow;
-  const vx = dx / h, vy = dy / h;
-  const smooth = 1 - Math.exp(-20 * h);
-  grip.ax += (clamp((vx - grip.vx) / h, -7500, 7500) - grip.ax) * smooth;
-  grip.ay += (clamp((vy - grip.vy) / h, -7500, 7500) - grip.ay) * smooth;
-  grip.vx = vx; grip.vy = vy; grip.x += dx; grip.y += dy;
-  const cos = Math.cos(body.angle), sin = Math.sin(body.angle);
+  grip.vx = dx / h; grip.vy = dy / h;
+  // Surface wobble must not feed back as hand torque, especially at the center.
+  // The visible contact is attached separately after the soft mesh is stepped.
   const lx = grip.local.x * (1 + body.squash), ly = grip.local.y * (1 - body.squash * .7);
-  const rx = -(lx * cos - ly * sin), ry = -(lx * sin + ly * cos);
-  const inertia = body.size ** 2 * .065 + lx * lx + ly * ly;
-  if (grip.rotating) {
-    // An unwrapped target allows as many full turns as the pointer makes.
-    const acceleration = (grip.turnTarget - body.angle) * 125 - body.omega * (reduced ? 24 : 16);
-    body.omega += acceleration * h;
-  } else {
-    const gravity = reduced ? 950 : 1450;
-    const torque = (rx * (gravity - grip.ay) + ry * grip.ax) / inertia;
-    body.omega += (torque - body.omega * (reduced ? 7 : 1.1 + (1 - softness))) * h;
-  }
-  body.omega = clamp(body.omega, -22, 22);
+  const cos = Math.cos(body.angle), sin = Math.sin(body.angle);
+  const rx = lx * cos - ly * sin, ry = lx * sin + ly * cos;
+  const radiusSquared = rx * rx + ry * ry;
+  // Tangential motion turns the body; radial motion carries it. The lever arm
+  // travels with the character, so a drag can become a circle anywhere.
+  // Regularize short levers so a center grab cannot amplify tiny hand jitters.
+  const flow = 1 - Math.exp(-35 * h);
+  const oldX = grip.flowX, oldY = grip.flowY;
+  grip.flowX += (grip.vx - grip.flowX) * flow;
+  grip.flowY += (grip.vy - grip.flowY) * flow;
+  const speed = Math.hypot(grip.flowX, grip.flowY);
+  const handTurn = (rx * grip.flowY - ry * grip.flowX) / (radiusSquared + body.size ** 2 * .0025);
+  // The direction of a curved stroke rotates even when its circle is smaller
+  // than the grabbed limb's lever arm. Blend that turning rate in continuously
+  // so small circles don't stall or speed up and slow down every half-turn.
+  // The cross product gives zero for a straight reversal (no spurious pi flip).
+  const sine = (oldX * grip.flowY - oldY * grip.flowX)
+    / Math.max(Math.hypot(oldX, oldY) * speed, (body.size * .04) ** 2);
+  const turn = Math.asin(clamp(sine, -1, 1)) / h;
+  grip.turnRate += (clamp(turn, -22, 22) - grip.turnRate) * flow;
+  const curvature = Math.abs(grip.turnRate) * Math.max(Math.sqrt(radiusSquared), body.size * .1) / Math.max(speed, body.size * .04);
+  const bend = clamp((curvature - .15) / .5, 0, 1);
+  grip.bend += (bend * bend * (3 - 2 * bend) - grip.bend) * flow;
+  const steering = handTurn + (grip.turnRate - handTurn) * grip.bend;
+  const control = 1 - Math.exp(-speed / (body.size * .06));
+  const gravity = reduced ? 950 : 1450;
+  const inertia = body.size ** 2 * .065 + radiusSquared;
+  const torque = -rx * gravity / inertia;
+  const previousOmega = body.omega;
+  body.omega += torque * (1 - control) * h;
+  // One continuous controller, with no gesture threshold, fixed orbit center,
+  // accumulated rotation target, or timeout that can suddenly change modes.
+  const response = (reduced ? 24 : 42) * control;
+  body.omega += (clamp(steering, -22, 22) - body.omega) * (1 - Math.exp(-response * h));
+  body.omega *= Math.exp(-(reduced ? 7 : 1.1 + (1 - softness)) * (1 - control) * h);
+  const accelerationLimit = reduced ? 30 : 70;
+  body.omega = clamp(previousOmega + clamp(body.omega - previousOmega, -accelerationLimit * h, accelerationLimit * h), -22, 22);
   body.angle += body.omega * h;
+  grip.x += dx; grip.y += dy;
   // Softer material sags below the contact, with additional stretch during a
   // fast swing. The contact itself stays attached after all deformations.
   const load = body.size * (reduced ? .018 : .025 + softness * .07)
-    + (reduced ? 0 : Math.min(body.size * .07, body.omega ** 2 * Math.hypot(lx, ly) * .0015));
+    + (reduced ? 0 : Math.min(body.size * .07, body.omega ** 2 * Math.sqrt(radiusSquared) * .0015));
   body.deformation.tx = -Math.sin(body.angle) * load;
   body.deformation.ty = -Math.cos(body.angle) * load;
   body.squashTarget = -(reduced ? .025 : .04 + softness * .075);
-  if (Math.abs(body.omega) > 2.6) body.squeezeFace = .45;
+  if (Math.abs(body.omega) > 2.6 || (Math.abs(grip.turnRate) > .7 && grip.bend > .35 && speed > body.size * .04)) body.squeezeFace = .45;
 }
 
 export function gripWorldPoint(body) {

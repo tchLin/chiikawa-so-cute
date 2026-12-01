@@ -21,7 +21,7 @@ npm run build # self-contained dist/ folder
 
 The bottom icon toolbar contains character and scene pickers, grab/spin, pet, squish, softness settings, and reset. Language, sound, fullscreen, and help are in the upper corner. Names appear as tooltips; all controls have accessible names. Character and scene pickers stay closed until needed. There is no sidebar, score, headline, or persistent instructional text.
 
-- **Grab:** pinch the exact spot you touch. Lift a foot and gravity turns the body/head down; lift near the head and the body hangs underneath. Move in circles to spin continuously around the pinched spot, then release to coast or toss. Stop moving to return to a natural dangle.
+- **Grab:** pinch the exact spot you touch. Lift a foot and gravity turns the body/head down; lift near the head and the body hangs underneath. Move in circles to spin continuously around the pinched spot, then release to coast or toss. Small or large circles work wherever you have dragged the character. Rotation follows your current stroke continuously, including slow pointer movement and direction changes. Stop moving to return smoothly to a natural dangle.
 - **Pet:** hold and stroke to deform the surface gently and release small hearts.
 - **Squish:** press to compress, drag to stretch, release to wobble.
 - **Character:** switch between Chiikawa, Hachiware, and Usagi. Switching replaces the active character and cancels any active drag.
@@ -64,4 +64,4 @@ The included GitHub Actions workflow checks pushes and pull requests and deploys
 | `tests/` | Interaction wiring, single-character regression, physics, asset checks |
 | `scripts/` | Dependency-free local server and static build |
 
-The scene images and native Canvas renders of all three characters under deformation were visually inspected. Automated checks cover behavior and asset presence; native Chrome preview access timed out, so live desktop/mobile browser QA remains unverified.
+The scene images and native Canvas renders of characters under deformation and foot-grab spinning were visually inspected. Regression tests cover slow subpixel input, 60–1000 Hz pointer input with 30–120 fps rendering, small circles, drag-then-spin, pauses, reversals, and grip attachment. Automated checks cover behavior and asset presence; native Chrome preview access timed out, so live desktop/mobile browser QA remains unverified.
